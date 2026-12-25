@@ -19,7 +19,8 @@ import type { Theme } from '@mui/material';
 import type { DictionaryProvider } from '@project/common/dictionary-db';
 import { useAnnotationTutorial } from '@project/common/hooks/use-annotation-tutorial';
 import { AppExtensionGlobalStateProvider } from '@project/common/app/services/app-extension-global-state-provider';
-import { initialGlobalState, type OnlineSubtitleSourceConfig } from '@project/common/global-state';
+import type { OnlineSubtitleSourceConfig } from '@project/common/global-state';
+import { initialGlobalState } from '@project/common/global-state';
 
 const appTestCard = () => {
     const basePath = window.location.pathname === '/' ? '' : window.location.pathname;

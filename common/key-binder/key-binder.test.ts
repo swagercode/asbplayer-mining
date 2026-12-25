@@ -1,7 +1,8 @@
 import hotkeys from 'hotkeys-js';
-import { DefaultKeyBinder } from '@project/common/key-binder/key-binder';
+import { adjacentSubtitle, DefaultKeyBinder } from '@project/common/key-binder/key-binder';
 import type { SubtitleModel } from '@project/common';
 import type { KeyBindSet } from '@project/common/settings';
+import { defaultSettings } from '@project/common/settings';
 import { bindPriorityNavigationKeys } from '@project/common/key-binder/single-key-shortcut';
 
 describe('fullscreen subtitle navigation', () => {
@@ -235,5 +236,188 @@ describe('fullscreen play/pause', () => {
         }
         expect(toggle).toHaveBeenCalledTimes(1);
         expect(site).not.toHaveBeenCalled();
+    });
+});
+
+describe('configured shortcuts', () => {
+    const actionBindings = [
+        ['bindAnkiExport', 'ankiExport'],
+        ['bindUpdateLastCard', 'updateLastCard'],
+        ['bindExportCard', 'exportCard'],
+        ['bindTakeScreenshot', 'takeScreenshot'],
+        ['bindToggleRecording', 'toggleRecording'],
+        ['bindSelectSubtitleTrack', 'selectSubtitleTrack'],
+        ['bindResetOffet', 'resetOffset'],
+        ['bindToggleSubtitles', 'toggleSubtitles'],
+        ['bindAutoPause', 'toggleAutoPause'],
+        ['bindCondensedPlayback', 'toggleCondensedPlayback'],
+        ['bindFastForwardPlayback', 'toggleFastForwardPlayback'],
+        ['bindToggleSidePanel', 'toggleSidePanel'],
+        ['bindToggleRepeat', 'toggleRepeat'],
+        ['bindCycleAutoPauseResumeMode', 'cycleAutoPauseResumeMode'],
+        ['bindToggleSubtitleVisibility', 'toggleSubtitleVisibility'],
+        ['bindToggleHoveredTokenIgnored', 'toggleHoveredTokenIgnored'],
+        ['bindOpenStatistics', 'openStatistics'],
+    ] as const;
+    const key = (type: string, value = 'c') => {
+        const event = new KeyboardEvent(type, {
+            key: value,
+            keyCode: value.toUpperCase().charCodeAt(0),
+            bubbles: true,
+            cancelable: true,
+        });
+        document.dispatchEvent(event);
+        return event;
+    };
+
+    afterEach(() => hotkeys.unbind());
+
+    it.each(actionBindings)(
+        '%s checks whether it is disabled on each press and releases its listener',
+        (method, setting) => {
+            let disabled = true;
+            const action = jest.fn();
+            const binder = new DefaultKeyBinder({ ...defaultSettings.keyBindSet, [setting]: { keys: 'c' } });
+            const unbind = binder[method](action, () => disabled);
+
+            key('keydown');
+            expect(key('keyup').defaultPrevented).toBe(false);
+            expect(action).not.toHaveBeenCalled();
+
+            disabled = false;
+            const event = key('keydown');
+            expect(action).toHaveBeenCalledWith(event);
+            expect(key('keyup').defaultPrevented).toBe(true);
+
+            unbind();
+            key('keydown');
+            expect(key('keyup').defaultPrevented).toBe(false);
+            expect(action).toHaveBeenCalledTimes(1);
+        }
+    );
+
+    it.each(actionBindings)('%s leaves an empty shortcut inactive', (method, setting) => {
+        const action = jest.fn();
+        const binder = new DefaultKeyBinder({ ...defaultSettings.keyBindSet, [setting]: { keys: '' } });
+        const unbind = binder[method](action, () => false);
+        key('keydown');
+        expect(key('keyup').defaultPrevented).toBe(false);
+        expect(action).not.toHaveBeenCalled();
+        unbind();
+    });
+
+    it.each([
+        ['bindSeekBackwardOrForward', 'seekBackward', 'seekForward'],
+        ['bindAdjustPlaybackRate', 'decreasePlaybackRate', 'increasePlaybackRate'],
+        ['bindAdjustSubtitlePositionOffset', 'moveBottomSubtitlesDown', 'moveBottomSubtitlesUp'],
+        ['bindAdjustTopSubtitlePositionOffset', 'moveTopSubtitlesUp', 'moveTopSubtitlesDown'],
+    ] as const)('%s preserves direction when either shortcut is empty', (method, backward, forward) => {
+        for (const setting of [backward, forward]) {
+            let disabled = false;
+            const action = jest.fn();
+            const binder = new DefaultKeyBinder({
+                ...defaultSettings.keyBindSet,
+                [backward]: { keys: '' },
+                [forward]: { keys: '' },
+                [setting]: { keys: 'c' },
+            });
+            const unbind = binder[method](action, () => disabled);
+            key('keydown');
+            expect(key('keyup').defaultPrevented).toBe(true);
+            expect(action).toHaveBeenCalledWith(expect.any(KeyboardEvent), setting === forward);
+            disabled = true;
+            key('keydown');
+            expect(key('keyup').defaultPrevented).toBe(false);
+            unbind();
+            disabled = false;
+            key('keydown');
+            key('keyup');
+            expect(action).toHaveBeenCalledTimes(1);
+        }
+    });
+
+    it.each([
+        ['bindToggleSubtitleTrackInVideo', 'toggleVideoSubtitleTrack'],
+        ['bindToggleSubtitleTrackInList', 'toggleAsbplayerSubtitleTrack'],
+        ['bindUnblurTrack', 'unblurAsbplayerTrack'],
+    ] as const)('%s keeps the existing numbering of configured track shortcuts', (method, prefix) => {
+        let disabled = false;
+        const action = jest.fn();
+        const binder = new DefaultKeyBinder({
+            ...defaultSettings.keyBindSet,
+            [`${prefix}1`]: { keys: '' },
+            [`${prefix}2`]: { keys: 'c' },
+            [`${prefix}3`]: { keys: 'd' },
+        });
+        const unbind = binder[method](action, () => disabled);
+        for (const value of ['c', 'd']) {
+            key('keydown', value);
+            expect(key('keyup', value).defaultPrevented).toBe(true);
+        }
+        expect(action.mock.calls.map(([, track]) => track)).toEqual([0, 1]);
+        disabled = true;
+        key('keydown');
+        expect(key('keyup').defaultPrevented).toBe(false);
+        unbind();
+        disabled = false;
+        key('keydown', 'd');
+        key('keyup', 'd');
+        expect(action).toHaveBeenCalledTimes(2);
+    });
+
+    it('keeps token status numbers when earlier shortcuts are empty', () => {
+        const action = jest.fn();
+        const binder = new DefaultKeyBinder({
+            ...defaultSettings.keyBindSet,
+            markHoveredToken0: { keys: '' },
+            markHoveredToken1: { keys: 'c' },
+            markHoveredToken2: { keys: '' },
+            markHoveredToken3: { keys: '' },
+            markHoveredToken4: { keys: '' },
+            markHoveredToken5: { keys: 'd' },
+        });
+        const unbind = binder.bindMarkHoveredToken(action, () => false);
+        for (const value of ['c', 'd']) {
+            key('keydown', value);
+            key('keyup', value);
+        }
+        expect(action.mock.calls.map(([, status]) => status)).toEqual([1, 5]);
+        unbind();
+        key('keydown');
+        key('keyup');
+        expect(action).toHaveBeenCalledTimes(2);
+    });
+});
+
+describe('adjacent subtitle selection', () => {
+    const subtitle = (start: number, end: number, track = 0): SubtitleModel => ({
+        text: '',
+        start,
+        end,
+        originalStart: start,
+        originalEnd: end,
+        track,
+    });
+
+    it('selects by timestamp even when cues are unsorted and skips unseekable tracks', () => {
+        const next = subtitle(3000, 4000);
+        const previous = subtitle(1000, 2000);
+        const subtitles = [subtitle(5000, 6000), next, subtitle(2400, 2600, 1), previous];
+        expect(adjacentSubtitle(true, 2500, subtitles, 1)).toBe(next);
+        expect(adjacentSubtitle(false, 2500, subtitles, 1)).toBe(previous);
+    });
+
+    it('excludes a cue starting now from forward navigation and includes a cue ending now in backward navigation', () => {
+        const previous = subtitle(1000, 2000);
+        const next = subtitle(2000, 3000);
+        expect(adjacentSubtitle(true, 2000, [previous, next], 1)).toBeNull();
+        expect(adjacentSubtitle(false, 2000, [previous, next], 1)).toBe(previous);
+    });
+
+    it('chooses the first forward tie and last backward tie', () => {
+        const first = subtitle(1000, 2000);
+        const last = subtitle(1000, 2000);
+        expect(adjacentSubtitle(true, 0, [first, last], 1)).toBe(first);
+        expect(adjacentSubtitle(false, 2000, [first, last], 1)).toBe(last);
     });
 });

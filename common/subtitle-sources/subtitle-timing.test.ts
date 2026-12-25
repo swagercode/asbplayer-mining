@@ -1,5 +1,5 @@
 import { describe, expect, it } from '@jest/globals';
-import { subtitleEndSeconds } from './subtitle-timing';
+import { subtitleEndSeconds } from '@project/common/subtitle-sources/subtitle-timing';
 
 describe('subtitle timing', () => {
     it('reads the latest SRT cue, including unsorted cues and fractional seconds', () => {
