@@ -1,5 +1,5 @@
 import { defaultSettings } from '@project/common/settings';
-import { YomitanMiningReview } from './buffered-mining-review';
+import { YomitanMiningReview } from '@project/extension/src/services/buffered-mining-review';
 import { bindPriorityNavigationKeys } from '@project/common/key-binder/single-key-shortcut';
 
 describe('fullscreen numbered mining choices', () => {

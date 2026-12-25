@@ -1,5 +1,8 @@
-import { isSentenceExplanationContext } from './sentence-explanation-context';
-import { captureMiningScreenshot, maxMiningScreenshotLength } from './buffered-mining-screenshot';
+import { isSentenceExplanationContext } from '@project/extension/src/services/sentence-explanation-context';
+import {
+    captureMiningScreenshot,
+    maxMiningScreenshotLength,
+} from '@project/extension/src/services/buffered-mining-screenshot';
 import type TabRegistry from '@project/extension/src/services/tab-registry';
 
 const hostName = 'com.asbplayer.mining';

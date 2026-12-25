@@ -1,6 +1,6 @@
 import { activeProfileKey, defaultSettings, profilesKey, SettingsProvider } from '@project/common/settings';
 import type { KeyBindSet } from '@project/common/settings';
-import { ExtensionSettingsStorage } from './extension-settings-storage';
+import { ExtensionSettingsStorage } from '@project/extension/src/services/extension-settings-storage';
 
 /** Observe persisted binds, including profile changes and settings imports. */
 export function observeKeyBindSet(update: (keys: KeyBindSet) => void) {

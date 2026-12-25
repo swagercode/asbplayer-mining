@@ -1,4 +1,7 @@
-import { captureMiningScreenshot, cleanMiningScreenshot } from './buffered-mining-screenshot';
+import {
+    captureMiningScreenshot,
+    cleanMiningScreenshot,
+} from '@project/extension/src/services/buffered-mining-screenshot';
 
 describe('buffered mining Chrome screenshots', () => {
     const originalBrowser = (globalThis as any).browser;

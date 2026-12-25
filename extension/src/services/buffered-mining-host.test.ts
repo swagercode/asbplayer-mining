@@ -1,5 +1,5 @@
-import { bindBufferedMiningHost } from './buffered-mining-host';
-import * as screenshots from './buffered-mining-screenshot';
+import { bindBufferedMiningHost } from '@project/extension/src/services/buffered-mining-host';
+import * as screenshots from '@project/extension/src/services/buffered-mining-screenshot';
 
 describe('buffered mining host routing', () => {
     const originalBrowser = (globalThis as any).browser;

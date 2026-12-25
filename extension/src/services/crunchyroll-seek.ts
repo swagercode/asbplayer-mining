@@ -1,5 +1,5 @@
 import { isPlainPlaybackKey } from '@project/common/key-binder/single-key-shortcut';
-import { CrunchyrollPlaybackControls } from './crunchyroll-playback-controls';
+import { CrunchyrollPlaybackControls } from '@project/extension/src/services/crunchyroll-playback-controls';
 
 // Crunchyroll's timeline calls player.seek(), which updates both its media pipeline
 // and playback state machine. Writing video.currentTime bypasses that state machine.

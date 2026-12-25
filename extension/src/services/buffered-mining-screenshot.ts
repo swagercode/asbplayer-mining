@@ -1,5 +1,5 @@
 import type { ImageCaptureParams } from '@project/common';
-import { captureVisibleTab } from './capture-visible-tab';
+import { captureVisibleTab } from '@project/extension/src/services/capture-visible-tab';
 
 export const maxMiningScreenshotLength = 2_000_000;
 

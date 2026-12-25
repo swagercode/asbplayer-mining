@@ -1,5 +1,8 @@
 import type { SubtitleModel } from '@project/common';
-import { isSentenceExplanationContext, sentenceExplanationContext } from './sentence-explanation-context';
+import {
+    isSentenceExplanationContext,
+    sentenceExplanationContext,
+} from '@project/extension/src/services/sentence-explanation-context';
 
 const cue = (text: string, start: number, track = 0): SubtitleModel => ({
     text,

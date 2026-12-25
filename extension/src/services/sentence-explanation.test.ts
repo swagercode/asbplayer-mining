@@ -1,5 +1,5 @@
 import { defaultSettings } from '@project/common/settings';
-import { BufferedMiningController } from './buffered-mining';
+import { BufferedMiningController } from '@project/extension/src/services/buffered-mining';
 
 const cue = { text: '品がないのう', start: 1000, end: 2000, originalStart: 1000, originalEnd: 2000, track: 0 };
 

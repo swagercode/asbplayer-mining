@@ -1,5 +1,5 @@
 import { activeProfileKey, defaultSettings, prefixKey } from '@project/common/settings';
-import { observeKeyBindSet } from './key-bind-settings';
+import { observeKeyBindSet } from '@project/extension/src/services/key-bind-settings';
 
 it('loads saved shortcuts, follows edits/profile switches, and disposes its observer', async () => {
     const original = (globalThis as any).browser;
